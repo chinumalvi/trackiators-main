@@ -1,13 +1,53 @@
 import { Badge } from "@chakra-ui/react";
 import AppLayout from "./components/Dashboard/Layout/AppLayout";
 import 'rsuite/dist/rsuite.min.css';
+import { useEffect } from "react";
+import ActivitiesList from "./components/ActivitiesList";
+import { fetchActivities, fetchDailystate } from "./services/api";
+import DailystateList from "./components/DailystateList";
 
 export default function App() {
+
+ 
+
+      // Fetch daily state
+  useEffect(() => {
+    async function loadDailyState() {
+      try {
+        const data = await fetchDailystate();
+        // setDailyState(data);
+        console.log(data, "Daily State");
+      } catch (err) {
+        console.error(err);
+      } finally {
+        // setLoadingDaily(false);
+      }
+    }
+    loadDailyState();
+  }, []);
+
+
+
+  // useEffect(()=>{
+
+  //   async function getdata (){
+  //     try{
+  // const res = await fetch("http://localhost:5000/api/getdata")
+  // const resjson = await res.json()
+  //     console.log("hit use effect===",resjson)
+  //   }catch(err){
+  //       console.log(err,"error")
+  //     }
+  //   }
+  //   getdata()
+  // },[])
   return (
     <AppLayout>
       <h2>Welcome! Sidebar should be visible.</h2>
       <Badge colorPalette={"green"}>Badge</Badge>
-    
+    <h2>Welcome!</h2>
+      <ActivitiesList />
+      <DailystateList/>
     </AppLayout>
 
   );
