@@ -1,6 +1,7 @@
 
 import { Avatar, Menu, Portal, Text, Flex, Box } from "@chakra-ui/react";
 import logo from '../../../assets/logo-tracker.png';
+import { Link } from "react-router-dom";
 function Header() {
   return (
     <div>
@@ -39,6 +40,7 @@ function Header() {
                     }}
                   >
                     <Menu.Content>
+                      <Link to="/signup">Signup</Link>
                       <Menu.Item value="account">Profile</Menu.Item>
                       <Menu.Item value="settings">Export</Menu.Item>
                       <Menu.Item value="logout">Logout</Menu.Item>

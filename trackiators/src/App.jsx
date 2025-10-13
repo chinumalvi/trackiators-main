@@ -5,6 +5,9 @@ import { useEffect } from "react";
 import ActivitiesList from "./components/ActivitiesList";
 import { fetchActivities, fetchDailystate } from "./services/api";
 import DailystateList from "./components/DailystateList";
+import SignupForm from "./components/adminlogin/SignupForm";
+import { BrowserRouter, Routes,Route } from "react-router-dom";
+import LoginForm from "./components/adminlogin/LoginForm";
 
 export default function App() {
 
@@ -42,13 +45,21 @@ export default function App() {
   //   getdata()
   // },[])
   return (
-    <AppLayout>
-      <h2>Welcome! Sidebar should be visible.</h2>
-      <Badge colorPalette={"green"}>Badge</Badge>
-    <h2>Welcome!</h2>
-      <ActivitiesList />
-      <DailystateList/>
-    </AppLayout>
+    // <AppLayout>
+    //   <h2>Welcome! Sidebar should be visible.</h2>
+    //   <Badge colorPalette={"green"}>Badge</Badge>
+    // <h2>Welcome!</h2>
+    //   <ActivitiesList />
+    //   <DailystateList/>
+    // </AppLayout>
+    <BrowserRouter>
+  <SignupForm/>
+  <Routes>
+    <Route path="/login" element={<LoginForm/>}/>
+  </Routes>
+</BrowserRouter>
+
+    
 
   );
 }

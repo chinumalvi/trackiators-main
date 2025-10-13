@@ -1,17 +1,21 @@
-import React from 'react'
-import { BrowserRouter, Link, Route } from 'react-router-dom'
-import Activity from './pages/Activity'
-import Dashboard from './pages/activitytracker/activitydashboard/Dashboard'
+// import React from 'react'
+// import { BrowserRouter, Link, Route } from 'react-router-dom'
+// import Activity from './pages/Activity'
+// import Dashboard from './pages/activitytracker/activitydashboard/Dashboard'
+// import SignupForm from './adminlogin/SignupForm'
 
-const Routes = () => {
-  return (
+// const Routes = () => {
+//   return (
      
-       <Routes>
-        <Route path="/activity" element={<Activity/>} />
-        <Route path="/dashboard" element={<Dashboard/>} />
-      </Routes>
-   
-  )
-}
+//        <Routes>
+//         {/* <Route path="/activity" element={<Activity/>} />
+//         <Route path="/dashboard" element={<Dashboard/>} /> */}
 
-export default Routes
+
+//         {/* <Route path='/signup' element={<SignupForm/>}/> */}
+//       </Routes>
+   
+//   )
+// }
+
+// export default Routes

@@ -7,13 +7,13 @@ import { Provider } from "./components/ui/provider";
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
   <Provider>
-    <BrowserRouter>
+    {/* <BrowserRouter> */}
       <App />
-    </BrowserRouter>
+    {/* </BrowserRouter> */}
     </Provider>
 
-     <BrowserRouter>   
+     {/* <BrowserRouter>    */}
       
-     </BrowserRouter>   
+     {/* </BrowserRouter>    */}
   </React.StrictMode>
 );
