@@ -1,17 +1,16 @@
 // const bcrypt = require("bcryptjs");
 // const jwt = require("jsonwebtoken");
 // const User = require("../../models/User");
-
+ 
 import User from "../models/User.js";
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-
  
+
 //register
 export const editUser = async (req, res) => {
   const { userName, email } = req.body;
   const userId = req.user.id; // comes from authMiddleware
- 
   try {
     // check if new email already exists (and is not the current user)
     const existingUser = await User.findOne({ email });
@@ -21,13 +20,11 @@ export const editUser = async (req, res) => {
         message: "Email already taken by another user!",
       });
     }
- 
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { userName, email },
       { new: true }
     );
- 
     res.json({
       success: true,
       message: "User details updated successfully",
@@ -46,10 +43,9 @@ export const editUser = async (req, res) => {
     });
   }
 };
- 
 export const registerUser = async (req, res) => {
   const { userName, email, passwordhash,role } = req.body;
- console.log(userName, email, passwordhash,role,"got-")
+console.log(userName, email, passwordhash,role,"got-")
   try {
     const checkUser = await User.findOne({ email });
     if (checkUser)
@@ -57,7 +53,6 @@ export const registerUser = async (req, res) => {
         success: false,
         message: "User Already exists with the same email! Please try again",
       });
- 
     const hashPassword = await bcrypt.hash(passwordhash, 12);
     const newUser = new User({
       username:userName,
@@ -65,7 +60,6 @@ export const registerUser = async (req, res) => {
       passwordHash: hashPassword,
       role:"admin"
     });
- 
     await newUser.save();
     res.status(200).json({
       success: true,
@@ -79,11 +73,10 @@ export const registerUser = async (req, res) => {
     });
   }
 };
- 
 //login
 export const loginUser = async (req, res) => {
   const { email, password } = req.body;
-
+ 
   try {
     const checkUser = await User.findOne({ email });
     if (!checkUser) {
@@ -92,7 +85,7 @@ export const loginUser = async (req, res) => {
         message: "User doesn't exist! Please register first.",
       });
     }
-
+ 
     const isMatch = await bcrypt.compare(password, checkUser.passwordHash);
     if (!isMatch) {
       return res.json({
@@ -100,7 +93,7 @@ export const loginUser = async (req, res) => {
         message: "Incorrect password! Please try again.",
       });
     }
-
+ 
     const token = jwt.sign(
       {
         id: checkUser._id,
@@ -111,7 +104,7 @@ export const loginUser = async (req, res) => {
       process.env.CLIENT_SECRET_KEY || "CLIENT_SECRET_KEY",
       { expiresIn: "1d" }
     );
-
+ 
     res
       .cookie("token", token, {
         httpOnly: true,
@@ -136,16 +129,13 @@ export const loginUser = async (req, res) => {
     });
   }
 };
- 
 //logout
- 
 export const logoutUser = (req, res) => {
   res.clearCookie("token").json({
     success: true,
     message: "Logged out successfully!",
   });
 };
- 
 //auth middleware
 const authMiddleware = async (req, res, next) => {
   const token = req.cookies.token;
@@ -154,7 +144,6 @@ const authMiddleware = async (req, res, next) => {
       success: false,
       message: "Unauthorised user!",
     });
- 
   try {
     const decoded = jwt.verify(token, "CLIENT_SECRET_KEY");
     req.user = decoded;
@@ -167,3 +156,18 @@ const authMiddleware = async (req, res, next) => {
   }
 };
  
+export const fetchAllUser = async (req, res) => {
+  try {
+    const listOfUser = await User.find({});
+    res.status(200).json({
+      success: true,
+      data: listOfUser,
+    });
+  } catch (e) {
+    // console.log(e);
+    res.status(500).json({
+      success: false,
+      message: "Error occured",
+    });
+  }
+};

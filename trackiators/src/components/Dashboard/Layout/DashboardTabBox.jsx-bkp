@@ -1,0 +1,111 @@
+import { Box, Flex } from "@chakra-ui/react";
+import React, { useEffect, useState } from "react";
+
+function formatTime(isoString) {
+  if (!isoString) return "00:00";
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return "00:00";
+  const hours = date.getHours().toString().padStart(2, "0");
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
+
+// ✅ Convert spent time (ms) → HH:MM
+function formatDuration(ms) {
+  if (!ms || ms <= 0) return "00:00";
+  const totalMinutes = Math.floor(ms / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours.toString().padStart(2, "0")}h ${minutes
+    .toString()
+    .padStart(2, "0")}m`;
+}
+
+export default function DashboardTabBox() {
+  const [dashboardTabData, setDashboardTabData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadActivities() {
+      try {
+        console.log("🚀 Fetching activities...");
+        const res = await fetch("http://localhost:5000/api/activities");
+        const result = await res.json();
+        console.log("📦 Raw activity data:", result);
+
+        if (!result?.data?.length) {
+          console.warn("⚠️ No activity data found");
+          setDashboardTabData([{ title: "No Data", value: "00:00" }]);
+          return;
+        }
+
+        // Get first and last records for the session
+        const first = result.data[0];
+        const last = result.data[result.data.length - 1];
+
+        console.log("🟢 First record:", first);
+        console.log("🔵 Last record:", last);
+
+        // Calculate working time from all activities
+        const totalSpentTime = result.data.reduce(
+          (sum, a) => sum + (a.spentTime || 0),
+          0
+        );
+
+        // Example: classify time — just placeholders until real classification is added
+        const productiveTime = totalSpentTime * 0.7; // assume 70% productive
+        const nonProductiveTime = totalSpentTime * 0.2; // 20%
+        const neutralTime = totalSpentTime * 0.1; // 10%
+        const awayTime = 0;
+
+        setDashboardTabData([
+          { title: "Start Time", value: formatTime(first.startTime) },
+          { title: "Working Time", value: formatDuration(totalSpentTime) },
+          { title: "Last Seen", value: formatTime(last.endTime) },
+          { title: "Productive Time", value: formatDuration(productiveTime) },
+          {
+            title: "Non-Productive Time",
+            value: formatDuration(nonProductiveTime),
+          },
+          { title: "Neutral Time", value: formatDuration(neutralTime) },
+          { title: "Away Time", value: formatDuration(awayTime) },
+        ]);
+      } catch (error) {
+        console.error("💥 Error fetching activity data:", error);
+        setDashboardTabData([{ title: "Error", value: "Fetch failed" }]);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadActivities();
+  }, []);
+
+  return (
+    <div>
+      <Flex gap={2}>
+        {loading ? (
+          <p>Loading activity data...</p>
+        ) : (
+          dashboardTabData.map((item) => (
+            <Box
+              key={item.title}
+              p={5}
+              border="1px solid #ddd"
+              borderRadius="md"
+              mb={3}
+              textAlign="center"
+              _hover={{ boxShadow: "md", transform: "translateY(-2px)" }}
+              transition="all 0.15s"
+            >
+              <p style={{ fontSize: "12px", fontWeight: "600" }}>
+                {item.title}
+              </p>
+              <p>{item.value}</p>
+            </Box>
+          ))
+        )}
+      </Flex>
+    </div>
+  );
+}

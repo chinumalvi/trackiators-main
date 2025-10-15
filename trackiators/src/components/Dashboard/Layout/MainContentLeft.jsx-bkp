@@ -1,0 +1,90 @@
+import { Link, Tabs } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
+ 
+function MainContentLeft({ setSelectedUser }) {
+  const [teamAllotedToMe, setTeamAllotedToMe] = useState("Developement");
+  const [employeeData, setEmployeeData] = useState([]);
+ 
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const res = await fetch("http://localhost:5000/api/auth/user", {
+          credentials: "include",
+        });
+        const data = await res.json();
+ 
+        if (data.success && data.data) {
+          const mappedUsers = data.data.map((user) => ({
+            name: user.username,
+            email: user.email || "",
+            team: user.team || "Developement",
+          }));
+          setEmployeeData(mappedUsers);
+        }
+      } catch (err) {
+        console.error("Fetch error:", err);
+      }
+    }
+    fetchUsers();
+  }, []);
+ 
+  const teamMembers = employeeData.reduce((acc, employee) => {
+    const { team } = employee;
+    if (!acc[team]) acc[team] = [];
+    acc[team].push(employee);
+    return acc;
+  }, {});
+ 
+  const filteredTeamMembers = teamMembers[teamAllotedToMe] || [];
+ 
+  return (
+    <div>
+      <Tabs.Root defaultValue="allmembers">
+        <Tabs.List>
+          <Tabs.Trigger value="allmembers" asChild>
+            <Link unstyled href="#allmembers">
+              Employees
+            </Link>
+          </Tabs.Trigger>
+          <Tabs.Trigger value="teammembers" asChild>
+            <Link unstyled href="#teammembers">
+              Team
+            </Link>
+          </Tabs.Trigger>
+        </Tabs.List>
+ 
+        <Tabs.Content value="allmembers">
+          {employeeData.map((employee) => (
+            <p
+              key={employee.name}
+              style={{
+                cursor: "pointer",
+                padding: "4px 0",
+              }}
+              onClick={() => setSelectedUser(employee)} // ✅ click handler
+            >
+              {employee.name}
+            </p>
+          ))}
+        </Tabs.Content>
+ 
+        <Tabs.Content value="teammembers">
+          {filteredTeamMembers.map((member) => (
+            <p
+              key={member.name}
+              style={{
+                cursor: "pointer",
+                padding: "4px 0",
+              }}
+              onClick={() => setSelectedUser(member)} // ✅ click handler
+            >
+              {member.name}
+            </p>
+          ))}
+        </Tabs.Content>
+      </Tabs.Root>
+    </div>
+  );
+}
+ 
+export default MainContentLeft;

@@ -9,10 +9,11 @@ import SignupForm from "./components/adminlogin/SignupForm";
 import { BrowserRouter, Routes,Route } from "react-router-dom";
 import LoginForm from "./components/adminlogin/LoginForm";
 
-export default function App() {
-
  
-
+export default function App() {
+ 
+ 
+ 
       // Fetch daily state
   useEffect(() => {
     async function loadDailyState() {
@@ -28,11 +29,11 @@ export default function App() {
     }
     loadDailyState();
   }, []);
-
-
-
+ 
+ 
+ 
   // useEffect(()=>{
-
+ 
   //   async function getdata (){
   //     try{
   // const res = await fetch("http://localhost:5000/api/getdata")
@@ -53,14 +54,16 @@ export default function App() {
     //   <DailystateList/>
     // </AppLayout>
     <BrowserRouter>
-  <SignupForm/>
-  <Routes>
-    <Route path="/login" element={<LoginForm/>}/>
-  </Routes>
-</BrowserRouter>
-
-    
-
+      <Routes>
+        {/* 👇 Each page gets its own route */}
+        <Route path="/" element={<SignupForm />} />
+        <Route path="/login" element={<LoginForm />} />
+        {/* <Route path="/dashboard" element={<Dashboard/>}/> */}
+        <Route path="/applayout" element={<AppLayout/>}/>
+      </Routes>
+    </BrowserRouter>
+ 
+   
+ 
   );
 }
-
