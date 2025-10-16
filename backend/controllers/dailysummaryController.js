@@ -15,17 +15,18 @@ export const getDailySummary = async (req, res) => {
     const query = {};
 
     if (userId) query.userId = userId;
+    if (date) query.date = date
 
     // 🗓 Filter for a specific date (exact day)
-    if (date) {
-      const startOfDay = new Date(date);
-      startOfDay.setHours(0, 0, 0, 0);
+    // if (date) {
+    //   const startOfDay = new Date(date);
+    //   startOfDay.setHours(0, 0, 0, 0);
 
-      const endOfDay = new Date(date);
-      endOfDay.setHours(23, 59, 59, 999);
+    //   const endOfDay = new Date(date);
+    //   endOfDay.setHours(23, 59, 59, 999);
 
-      query.date = { $gte: startOfDay, $lte: endOfDay };
-    }
+    //   query.date = { $gte: startOfDay, $lte: endOfDay };
+    // }
 
     // 📆 Filter for date range (weekly/monthly/date range)
     if (startDate && endDate) {
@@ -36,6 +37,7 @@ export const getDailySummary = async (req, res) => {
     }
 
     // ✅ Fetch summaries from database
+    console.log(query,"quert--")
     const summaries = await DailySummary.find(query).sort({ date: 1 });
 
     console.log("✅ Found summaries:", summaries.length);

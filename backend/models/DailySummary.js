@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
  
 const timeFrameSchema = new mongoose.Schema({
   start: Date,
@@ -30,5 +30,5 @@ const dailySummarySchema = new mongoose.Schema({
   lastUpdated: { type: Date, default: Date.now },
 });
  
-module.exports = mongoose.model("DailySummary", dailySummarySchema);
+export default mongoose.model("DailySummary", dailySummarySchema);
  
