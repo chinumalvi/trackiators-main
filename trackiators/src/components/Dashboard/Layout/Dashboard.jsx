@@ -3,6 +3,7 @@ import { Box, Flex, Stack, Tabs, Text, Spinner } from "@chakra-ui/react";
 import { MdOutlineDashboard, MdAddchart } from "react-icons/md";
 import { FaRegCalendarCheck, FaRegCalendarAlt } from "react-icons/fa";
 import { FcHeatMap } from "react-icons/fc";
+import { useDateContext } from "../../../context/DateContext";
  
 // ================================
 // Helper Functions
@@ -32,48 +33,40 @@ function formatDuration(ms) {
 // ================================
 
 function DashboardTabContent({ selectedUser }) {
+  const { dateFilter } = useDateContext(); // ✅ get current filter (type, value, range)
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const selectedDate = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
     if (!selectedUser) return;
+console.log(dateFilter,"date-filter")
+    // Build query params based on dateFilter.type
+    let url = `http://localhost:5000/api/dailysummaries?userId=${selectedUser.name}`;
+    if (dateFilter.type === "day") {
+      const selectedDate = new Date(dateFilter.value).toISOString().slice(0, 10);
+      url += `&date=${selectedDate}`;
+    } else if (dateFilter.type === "week") {
+      url += `&week=${new Date(dateFilter.value).toISOString()}`;
+    } else if (dateFilter.type === "month") {
+      url += `&month=${new Date(dateFilter.value).getMonth() + 1}`;
+    } else if (dateFilter.type === "range" && dateFilter.range) {
+      const [start, end] = dateFilter.range;
+      url += `&start=${start.toISOString()}&end=${end.toISOString()}`;
+    }
 
-    const fetchDailysummaries = async () => {
-      setLoading(true);
+    async function fetchData() {
       try {
-        const res = await fetch(
-          `http://localhost:5000/api/dailysummaries?userId=${selectedUser.name}&date=${selectedDate}`
-        );
+        const res = await fetch(url);
         const result = await res.json();
-        console.log(result,"result---")
-
-        if (!result?.data?.length) {
-          setData([{ title: "No Data", value: "00:00" }]);
-          return;
-        }
-
-        const apiData= result.data[0]
-
-         setData([
-          { title: "Start Time", value: formatTime(apiData.startTime) },
-          { title: "Time Spent", value: formatDuration(apiData.totalWorkingMinutes * 60000) },
-          { title: "Last Seen", value: formatTime(apiData.lastUpdated) },
-          { title: "Productive Time", value: formatDuration(apiData.productiveMinutes * 60000) },
-          { title: "Idle Time", value: formatDuration(apiData.idleMinutes * 60000) },
-          { title: "Away Time", value: formatDuration(apiData.awayMinutes * 60000) },
-        ]);
-        
+        setData(result.data || []);
       } catch (err) {
-        console.error(err);
-        setData([{ title: "Error", value: "Fetch failed" }]);
-      } finally {
-        setLoading(false);
+        console.error("Error fetching:", err);
       }
-    };
+    }
 
-    fetchDailysummaries();
-  }, [selectedUser]);
+    fetchData();
+  }, [selectedUser, dateFilter]); // ✅ whenever dateFilter changes, re-fetch
 
   if (!selectedUser) return <Text>Select a user to see Dashboard</Text>;
 
@@ -112,82 +105,6 @@ function AttendanceTabContent({ selectedUser }) {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const selectedDate = new Date().toISOString().slice(0, 10);
-
-  // useEffect(() => {
-  //   if (!selectedUser) return;
-
-  //   const fetchActivities = async () => {
-  //     setLoading(true);
-  //     try {
-  //       const res = await fetch(
-  //         `http://localhost:5000/api/activities?userId=${selectedUser.name}`
-  //       );
-  //       const result = await res.json();
-
-  //       if (!result?.data?.length) {
-  //         setData([{ title: "No Data", value: "00:00" }]);
-  //         return;
-  //       }
-
-  //       // Filter activities for today and sort by start time
-  //       const today = new Date().toDateString();
-  //       const activities = result.data
-  //         .filter(a => new Date(a.startTime).toDateString() === today)
-  //         .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
-
-  //       if (!activities.length) {
-  //         setData([{ title: "No Data", value: "00:00" }]);
-  //         return;
-  //       }
-
-  //       const first = activities[0];
-  //       const last = activities[activities.length - 1];
-
-  //       // Total timeline in minutes
-  //       const timelineMinutes =
-  //         (new Date(last.endTime) - new Date(first.startTime)) / 1000 / 60;
-
-  //       // Total spent time = sum of activity durations
-  //       let totalSpent = activities.reduce((sum, a) => {
-  //         const start = new Date(a.startTime);
-  //         const end = new Date(a.endTime);
-  //         const duration = (end - start) / 1000 / 60; // minutes
-  //         return sum + duration;
-  //       }, 0);
-
-  //       // Cap totalSpent by timeline
-  //       totalSpent = Math.min(totalSpent, timelineMinutes);
-
-  //       // Away time = sum of gaps between activities
-  //       let awayTime = 0;
-  //       for (let i = 1; i < activities.length; i++) {
-  //         const prevEnd = new Date(activities[i - 1].endTime);
-  //         const currStart = new Date(activities[i].startTime);
-  //         const gap = (currStart - prevEnd) / 1000 / 60;
-  //         if (gap > 0) awayTime += gap;
-  //       }
-
-  //       // Productive / Idle split (for now 75% productive, 25% idle)
-  //       const productiveTime = totalSpent * 0.75;
-  //       const idleTime = totalSpent - productiveTime;
-
-  //       setData([
-  //         { title: "Total Working Time", value: formatDuration(totalSpent * 60000) },
-  //         { title: "Time Spent", value: formatDuration(totalSpent * 60000) },
-  //         { title: "Productive Time", value: formatDuration(productiveTime * 60000) },
-  //         { title: "Idle Time", value: formatDuration(idleTime * 60000) },
-  //         { title: "Away Time", value: formatDuration(awayTime * 60000) },
-  //       ]);
-  //     } catch (err) {
-  //       console.error(err);
-  //       setData([{ title: "Error", value: "Fetch failed" }]);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchActivities();
-  // }, [selectedUser]);
 
    useEffect(() => {
     if (!selectedUser) return;

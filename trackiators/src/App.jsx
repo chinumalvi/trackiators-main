@@ -8,6 +8,7 @@ import DailystateList from "./components/DailystateList";
 import SignupForm from "./components/adminlogin/SignupForm";
 import { BrowserRouter, Routes,Route } from "react-router-dom";
 import LoginForm from "./components/adminlogin/LoginForm";
+import { DateProvider } from "./context/DateContext";
 
  
 export default function App() {
@@ -53,6 +54,7 @@ export default function App() {
     //   <ActivitiesList />
     //   <DailystateList/>
     // </AppLayout>
+    <DateProvider>
     <BrowserRouter>
       <Routes>
         {/* 👇 Each page gets its own route */}
@@ -62,7 +64,7 @@ export default function App() {
         <Route path="/applayout" element={<AppLayout/>}/>
       </Routes>
     </BrowserRouter>
- 
+ </DateProvider>
    
  
   );

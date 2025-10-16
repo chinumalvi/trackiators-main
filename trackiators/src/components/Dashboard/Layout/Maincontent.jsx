@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Box, Flex, Text, Tabs, Link, Spinner } from "@chakra-ui/react";
+import { Box, Flex, Text, Tabs, Link, Spinner, useSelect } from "@chakra-ui/react";
 import Dashboard from "./Dashboard"; // ✅ Merged Dashboard component
 import ReusableDatePicker from "../ReusableItems/ReusableDatePicker";
+import { useDateContext } from "../../../context/DateContext";
 
 // -------------------------------
 // Configuration for date tabs
@@ -101,11 +102,22 @@ function LeftPanel({ setSelectedUser }) {
 // -------------------------------
 // Right Panel: Dashboard & Date Picker
 // -------------------------------
-function RightPanel({ selectedUser }) {
+function RightPanel({ selectedUser,selectedDate }) {
+
+  const {dateFilter} = useDateContext();
+  let desiredDate 
+  if(dateFilter.type == "day"){
+ const date = new Date(dateFilter.value);
+
+// Convert to ISO string and slice to get YYYY-MM-DD
+ desiredDate = date.toISOString().slice(0, 10);
+  }
+
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/activities?userId=${selectedUser?.name}`);
+        console.log(desiredDate,"sec")
+        const res = await fetch(`http://localhost:5000/api/dailysummaries?userId=${selectedUser.name}&date=${desiredDate}`);
         const resjson = await res.json();
         console.log(resjson, "user");
       } catch (error) {
@@ -113,7 +125,7 @@ function RightPanel({ selectedUser }) {
       }
     };
     fetchUserData();
-  }, [selectedUser]);
+  }, [selectedUser,dateFilter]);
 
   return (
     <Box>
