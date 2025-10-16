@@ -4,6 +4,7 @@ import cors from 'cors';
 import { getActivity } from './controllers/activityController.js';
 import { getDailystate } from './controllers/dailystateController.js';
 import authRouter from './routes/auth-routes.js';
+import { getDailySummary } from './controllers/dailysummaryController.js';
  
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -32,7 +33,9 @@ app.use(
 app.use('/api/auth', authRouter);
 app.get('/api/getdata', (req, res) => res.status(200).send({ data: 'success' }));
 app.get('/api/activities', getActivity);
+app.get('/api/dailysummaries', getDailySummary);
 app.get('/api/dailystats', getDailystate);
+
  
 // ✅ Start Server
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
